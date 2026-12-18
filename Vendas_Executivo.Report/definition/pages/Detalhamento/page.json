@@ -1,0 +1,66 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "Detalhamento",
+  "displayName": "Detalhamento",
+  "displayOption": "FitToPage",
+  "width": 1920,
+  "height": 1080,
+  "visualInteractions": [
+    {
+      "source": "Categoria",
+      "target": "Metas",
+      "type": "NoFilter"
+    },
+    {
+      "source": "Canal",
+      "target": "Metas",
+      "type": "NoFilter"
+    },
+    {
+      "source": "Segmento",
+      "target": "Metas",
+      "type": "NoFilter"
+    },
+    {
+      "source": "Produtos",
+      "target": "Metas",
+      "type": "NoFilter"
+    },
+    {
+      "source": "Margens",
+      "target": "Metas",
+      "type": "NoFilter"
+    },
+    {
+      "source": "Transacoes",
+      "target": "Metas",
+      "type": "NoFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EDF2F0'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

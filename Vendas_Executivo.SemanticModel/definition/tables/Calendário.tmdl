@@ -1,0 +1,69 @@
+table Calendário
+	lineageTag: c8290adf-8a62-4c00-815d-58548bffc665
+	dataCategory: Time
+
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: dd/MM/yyyy
+		lineageTag: e4878670-91c7-451e-a1aa-7417f2034c54
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Data]
+
+	column Ano
+		dataType: int64
+		lineageTag: 4f22b4b4-1722-4a93-b764-f0ad0e14d491
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano]
+
+	column Trimestre
+		dataType: string
+		lineageTag: 0f3cec91-421e-480b-8627-9f81cb3ca36e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	column 'Mês Nº'
+		dataType: int64
+		isHidden
+		lineageTag: 5ec8137c-1da9-443b-96af-ba782c7126f9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mês Nº]
+
+	column Mês
+		dataType: string
+		lineageTag: 1b322f86-196e-4ba9-ad74-6487ac7d6f7d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mês]
+		sortByColumn: 'Mês Nº'
+
+	column Ano-Mês
+		dataType: string
+		lineageTag: 3c543b4f-d0ff-4972-b0ac-509e65660ad4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano-Mês]
+
+	hierarchy 'Ano > Trimestre > Mês'
+		lineageTag: eaf87d15-7323-44f3-af7b-a4fbbab895e0
+
+		level Ano
+			lineageTag: e040f270-9b88-4dcb-b13d-2949bf6a2ccc
+			column: Ano
+
+		level Trimestre
+			lineageTag: 880f5b51-6b31-4e17-9ab4-36aa4c8b5c84
+			column: Trimestre
+
+		level Mês
+			lineageTag: c14e9e4b-339b-4c37-9768-a07becfa529c
+			column: Mês
+
+	partition Calendário = calculated
+		mode: import
+		source = ADDCOLUMNS(SELECTCOLUMNS(CALENDAR(DATE(YEAR(MIN(tbVendas[Data])),1,1),DATE(YEAR(MAX(tbVendas[Data])),12,31)),"Data",[Date]),"Ano",YEAR([Data]),"Trimestre","T" & QUARTER([Data]),"Mês Nº",MONTH([Data]),"Mês",FORMAT([Data],"mmm","pt-BR"),"Ano-Mês",FORMAT([Data],"yyyy-MM"))
+

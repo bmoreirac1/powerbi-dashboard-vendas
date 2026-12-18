@@ -1,0 +1,73 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "VendasVendedor",
+  "displayName": "Vendas por vendedor",
+  "displayOption": "FitToPage",
+  "width": 1440,
+  "height": 900,
+  "visibility": "HiddenInViewMode",
+  "pageBinding": {
+    "name": "VendasVendedor",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "VendasVendedorCampo",
+        "boundFilter": "VendasVendedorFiltro",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "tbVendedores"
+              }
+            },
+            "Property": "Vendedor"
+          }
+        }
+      }
+    ]
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "VendasVendedorFiltro",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "tbVendedores"
+              }
+            },
+            "Property": "Vendedor"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  },
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EAF6EF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,296 @@
+table _Medidas
+	lineageTag: aa7d12a2-815d-434f-8002-e659787dfc3a
+
+	/// Soma a receita líquida registrada no Excel.
+	measure 'Receita Total' = SUM(tbVendas[Receita])
+		formatString: "R$" #,0.00
+		lineageTag: 114deab6-9e0b-4a5e-b1f8-aaa5a6b248fb
+
+	/// Soma o custo total das linhas.
+	measure 'Custo Total' = SUM(tbVendas[Custo_Total])
+		formatString: "R$" #,0.00
+		lineageTag: b7915bd9-7a26-44a8-ae18-7090e500d351
+
+	/// Calcula o lucro reconciliado pela diferença entre receita e custo.
+	measure 'Lucro Total' = [Receita Total] - [Custo Total]
+		formatString: "R$" #,0.00
+		lineageTag: a317e5f0-8b13-462e-a158-1772325086b0
+
+	/// Calcula margem sobre receita, ponderada pelo valor das vendas.
+	measure 'Margem %' = DIVIDE([Lucro Total], [Receita Total])
+		formatString: 0.00%
+		lineageTag: 5a48fd05-d31b-4368-b5ec-3eb06a279297
+
+	/// Soma as unidades vendidas.
+	measure 'Qtd Vendida' = SUM(tbVendas[Quantidade])
+		formatString: #,0
+		lineageTag: 999049ec-5f03-4b4d-a5d7-435d524db53d
+
+	/// Conta vendas identificadas pela chave da transação.
+	measure 'Nº de Vendas' = DISTINCTCOUNT(tbVendas[ID_Venda])
+		formatString: #,0
+		lineageTag: 7f66dc70-6a61-41ab-b93b-d018fa6fcb79
+
+	/// Divide a receita líquida pelo número de vendas.
+	measure 'Ticket Médio' = DIVIDE([Receita Total], [Nº de Vendas])
+		formatString: "R$" #,0.00
+		lineageTag: ea1aba0f-53ee-4a39-86f3-7cc9ec456255
+
+	/// Calcula a média simples dos descontos por venda, incluindo zeros.
+	measure 'Desconto Médio %' = AVERAGE(tbVendas[Desconto_%])
+		formatString: 0.00%
+		lineageTag: e9c228a6-8a6c-45b9-867a-f97460f08e18
+
+	/// Compara com as mesmas datas um ano antes, quando o histórico cobre o período.
+	measure 'Receita Ano Anterior' =
+			VAR PrimeiraData = CALCULATE(MIN('Calendário'[Data]), REMOVEFILTERS('Calendário'))
+			RETURN
+			IF(MIN('Calendário'[Data]) >= EDATE(PrimeiraData, 12),
+			CALCULATE([Receita Total], SAMEPERIODLASTYEAR('Calendário'[Data])))
+		formatString: "R$" #,0.00
+		lineageTag: 1a5115da-fdf4-4602-bdb3-7068774c1727
+
+	/// Retorna a taxa de crescimento da receita em períodos comparáveis.
+	measure 'Var. Receita YoY %' =
+			VAR Anterior = [Receita Ano Anterior]
+			RETURN DIVIDE([Receita Total] - Anterior, Anterior)
+		formatString: 0.00%
+		lineageTag: 134bf7c1-18f5-494c-bc06-e0f77cd27631
+
+	/// Acumula receita do início do ano até a última data do contexto.
+	measure 'Receita YTD' = CALCULATE([Receita Total], DATESYTD('Calendário'[Data]))
+		formatString: "R$" #,0.00
+		lineageTag: a5c24d3b-7ee3-4ecb-a06d-be21f7075784
+
+	/// Compara com o mês anterior em contextos de um mês.
+	measure 'Receita Mês Anterior' =
+			IF(HASONEVALUE('Calendário'[Ano-Mês]),
+			CALCULATE([Receita Total], PREVIOUSMONTH('Calendário'[Data])))
+		formatString: "R$" #,0.00
+		lineageTag: b9d4ce2b-cb66-4d58-a885-bcebb3226151
+
+	/// Calcula a variação percentual sobre o mês anterior.
+	measure 'Var. MoM %' =
+			VAR Anterior = [Receita Mês Anterior]
+			RETURN DIVIDE([Receita Total] - Anterior, Anterior)
+		formatString: 0.00%
+		lineageTag: a39aace1-9a9b-4e18-a4f4-9d001422e314
+
+	/// Obtém o lucro do mesmo período do ano anterior.
+	measure 'Lucro Ano Anterior' =
+			IF(NOT ISBLANK([Receita Ano Anterior]),
+			CALCULATE([Lucro Total], SAMEPERIODLASTYEAR('Calendário'[Data])))
+		formatString: "R$" #,0.00
+		lineageTag: 78557415-de7f-477a-9b36-2ee8a19b37a2
+
+	/// Obtém a variação percentual anual do lucro.
+	measure 'Var. Lucro YoY %' =
+			VAR Anterior = [Lucro Ano Anterior]
+			RETURN DIVIDE([Lucro Total] - Anterior, Anterior)
+		formatString: 0.00%
+		lineageTag: 68195402-0ed7-4625-abd8-1513424e5ce4
+
+	/// Mede a mudança da margem em pontos percentuais.
+	measure 'Var. Margem YoY p.p.' =
+			VAR Anterior = DIVIDE([Lucro Ano Anterior], [Receita Ano Anterior])
+			RETURN IF(NOT ISBLANK(Anterior), 100 * ([Margem %] - Anterior))
+		formatString: 0.00" p.p."
+		lineageTag: 97b453af-030c-4590-8c81-59c37926d0bd
+
+	/// Calcula a variação percentual anual do ticket médio.
+	measure 'Var. Ticket YoY %' =
+			VAR Anterior = IF(NOT ISBLANK([Receita Ano Anterior]),
+			CALCULATE([Ticket Médio], SAMEPERIODLASTYEAR('Calendário'[Data])))
+			RETURN DIVIDE([Ticket Médio] - Anterior, Anterior)
+		formatString: 0.00%
+		lineageTag: 3f95808a-ea96-4195-a198-b2ecfceee025
+
+	/// Aplica a mesma meta cadastrada a cada ano selecionado, uma vez por vendedor.
+	measure 'Meta Anual' = SUM(tbVendedores[Meta_Anual]) * COUNTROWS(VALUES('Calendário'[Ano]))
+		formatString: "R$" #,0.00
+		lineageTag: fe81d264-c9ca-4bbd-8e09-d0531421451e
+
+	/// Considera a receita global de cada vendedor nos anos selecionados, alinhada à meta anual.
+	measure 'Receita para Meta' =
+			VAR Anos = VALUES('Calendário'[Ano])
+			RETURN CALCULATE([Receita Total], REMOVEFILTERS('Calendário'),
+			TREATAS(Anos, 'Calendário'[Ano]), REMOVEFILTERS(tbProdutos),
+			REMOVEFILTERS(tbVendas[Canal], tbVendas[Segmento], tbVendas[Estado]))
+		formatString: "R$" #,0.00
+		lineageTag: 978f7ae1-6a29-4f58-a9cd-c083f45c75c7
+
+	/// Divide a receita anual comparável pela meta da carteira.
+	measure '% Atingimento da Meta' = DIVIDE([Receita para Meta], [Meta Anual])
+		formatString: 0.00%
+		lineageTag: 1a7735d0-39ad-4794-b918-f9e765417640
+
+	/// Mostra o saldo em reais até a meta, negativo quando superada.
+	measure 'Gap para a Meta' =
+			VAR Meta = [Meta Anual]
+			RETURN IF(NOT ISBLANK(Meta), Meta - COALESCE([Receita para Meta], 0))
+		formatString: "R$" #,0.00
+		lineageTag: b216d150-161e-4471-9009-f7f35587022a
+
+	/// Divide a receita do canal pela receita dos canais selecionados.
+	measure '% do Total' = DIVIDE([Receita Total], CALCULATE([Receita Total], ALLSELECTED(tbVendas[Canal])))
+		formatString: 0.00%
+		lineageTag: 45b225cc-f100-473f-a83d-26c8b9237d41
+
+	/// Classifica produtos elegíveis por receita dentro da seleção.
+	measure 'Ranking de Produto por Receita' =
+			VAR Produtos = FILTER(ALLSELECTED(tbProdutos[Produto]), NOT ISBLANK([Receita Total]))
+			RETURN IF(ISINSCOPE(tbProdutos[Produto]) && NOT ISBLANK([Receita Total]),
+			RANKX(Produtos, [Receita Total], , DESC, DENSE))
+		formatString: #,0
+		lineageTag: 34f4a6e6-b2b9-4e31-9b96-b6a7ad93f93b
+
+	/// Inclui exatamente até dez produtos por lucro e desempata pelo nome.
+	measure 'Top N' =
+			VAR Produtos = FILTER(ALLSELECTED(tbProdutos[Produto]), NOT ISBLANK([Lucro Total]))
+			VAR TopProdutos = TOPN(10, Produtos, ROUND([Lucro Total], 4), DESC, tbProdutos[Produto], ASC)
+			RETURN IF(ISINSCOPE(tbProdutos[Produto]) &&
+			CONTAINS(TopProdutos, tbProdutos[Produto], SELECTEDVALUE(tbProdutos[Produto])), 1, 0)
+		formatString: #,0
+		lineageTag: 4499d3b1-5335-480d-b080-7b87e9990d7a
+
+	/// Conta vendas com desconto de pelo menos 15%, com tolerância para representação binária.
+	measure 'Vendas com Desconto Alto' = CALCULATE([Nº de Vendas], KEEPFILTERS(tbVendas[Desconto_%] >= 0.149999))
+		formatString: #,0
+		lineageTag: 64f577f1-f017-4560-83ae-8b1b6ce9adcf
+
+	/// Calcula a margem das vendas com desconto alto.
+	measure 'Margem com Desconto Alto %' = CALCULATE([Margem %], KEEPFILTERS(tbVendas[Desconto_%] >= 0.149999))
+		formatString: 0.00%
+		lineageTag: dec38802-7be8-4454-94c3-0cc399b90f34
+
+	/// Receita total no contexto de filtro do relatório.
+	measure 'HTML Receita' =
+			VAR _v = [Receita Total]
+			VAR _d = [Var. Receita YoY %]
+			VAR _txt = IF(ISBLANK(_v),"—",IF(ABS(_v)>=1000000,"R$ "&FORMAT(_v/1000000,"0.00","pt-BR")&" mi",IF(ABS(_v)>=10000,"R$ "&FORMAT(_v/1000,"0.0","pt-BR")&" mil","R$ "&FORMAT(_v,"#,0.00","pt-BR"))))
+			VAR _yoy = IF(ISBLANK(_d) || ISBLANK(_v) || NOT HASONEVALUE('Calendário'[Ano]),"Sem comparação anual",IF(_d<0,"↓ ",IF(_d>0,"↑ ","")) & FORMAT(ABS(_d),"0.00%","pt-BR") & "  vs. ano anterior")
+			RETURN "<div style='padding:14px 18px;color:#073f2e;font:600 18px Segoe UI;border-left:5px solid #149763'><div>Receita total</div><div style='font-size:37px;line-height:52px;font-weight:700'>" & _txt & "</div><span style='font-size:16px;color:#075638;background:#eaf6ef;padding:3px 9px;border-radius:6px'>" & _yoy & "</span></div>"
+		displayFolder: HTML
+
+	/// Lucro total no contexto de filtro do relatório.
+	measure 'HTML Lucro' =
+			VAR _v = [Lucro Total]
+			VAR _d = [Var. Lucro YoY %]
+			VAR _txt = IF(ISBLANK(_v),"—",IF(ABS(_v)>=1000000,"R$ "&FORMAT(_v/1000000,"0.00","pt-BR")&" mi",IF(ABS(_v)>=10000,"R$ "&FORMAT(_v/1000,"0.0","pt-BR")&" mil","R$ "&FORMAT(_v,"#,0.00","pt-BR"))))
+			VAR _yoy = IF(ISBLANK(_d) || ISBLANK(_v) || NOT HASONEVALUE('Calendário'[Ano]),"Sem comparação anual",IF(_d<0,"↓ ",IF(_d>0,"↑ ","")) & FORMAT(ABS(_d),"0.00%","pt-BR") & "  vs. ano anterior")
+			RETURN "<div style='padding:14px 18px;color:#073f2e;font:600 18px Segoe UI;border-left:5px solid #149763'><div>Lucro total</div><div style='font-size:37px;line-height:52px;font-weight:700'>" & _txt & "</div><span style='font-size:16px;color:#075638;background:#eaf6ef;padding:3px 9px;border-radius:6px'>" & _yoy & "</span></div>"
+		displayFolder: HTML
+
+	/// Margem de lucro no contexto de filtro do relatório.
+	measure 'HTML Margem' =
+			VAR _v = [Margem %]
+			VAR _d = [Var. Margem YoY p.p.]
+			VAR _txt = IF(ISBLANK(_v),"—",FORMAT(_v,"0.00%","pt-BR"))
+			VAR _yoy = IF(ISBLANK(_d) || ISBLANK(_v) || NOT HASONEVALUE('Calendário'[Ano]),"Sem comparação anual",IF(_d<0,"↓ ",IF(_d>0,"↑ ","")) & FORMAT(ABS(_d),"0.00","pt-BR") & " p.p." & "  vs. ano anterior")
+			RETURN "<div style='padding:14px 18px;color:#073f2e;font:600 18px Segoe UI;border-left:5px solid #149763'><div>Margem de lucro</div><div style='font-size:37px;line-height:52px;font-weight:700'>" & _txt & "</div><span style='font-size:16px;color:#075638;background:#eaf6ef;padding:3px 9px;border-radius:6px'>" & _yoy & "</span></div>"
+		displayFolder: HTML
+
+	/// Ticket médio no contexto de filtro do relatório.
+	measure 'HTML Ticket' =
+			VAR _v = [Ticket Médio]
+			VAR _d = [Var. Ticket YoY %]
+			VAR _txt = IF(ISBLANK(_v),"—",IF(ABS(_v)>=1000000,"R$ "&FORMAT(_v/1000000,"0.00","pt-BR")&" mi",IF(ABS(_v)>=10000,"R$ "&FORMAT(_v/1000,"0.0","pt-BR")&" mil","R$ "&FORMAT(_v,"#,0.00","pt-BR"))))
+			VAR _yoy = IF(ISBLANK(_d) || ISBLANK(_v) || NOT HASONEVALUE('Calendário'[Ano]),"Sem comparação anual",IF(_d<0,"↓ ",IF(_d>0,"↑ ","")) & FORMAT(ABS(_d),"0.00%","pt-BR") & "  vs. ano anterior")
+			RETURN "<div style='padding:14px 18px;color:#073f2e;font:600 18px Segoe UI;border-left:5px solid #149763'><div>Ticket médio</div><div style='font-size:37px;line-height:52px;font-weight:700'>" & _txt & "</div><span style='font-size:16px;color:#075638;background:#eaf6ef;padding:3px 9px;border-radius:6px'>" & _yoy & "</span></div>"
+		displayFolder: HTML
+
+	/// Receita por categoria no contexto de filtro do relatório.
+	measure 'HTML Categorias' =
+			VAR _v = [Receita Total]
+			VAR _maxV = MAXX(ALLSELECTED(tbProdutos[Categoria]),ABS([Receita Total]))
+			VAR _pct = MIN(100,100*DIVIDE(ABS(_v),_maxV,0))
+			VAR _name = SUBSTITUTE(SUBSTITUTE(SELECTEDVALUE(tbProdutos[Categoria]),"&","&amp;"),"<","&lt;")
+			VAR _cor = IF(_pct>80,"#075638","#149763")
+			VAR _key = FORMAT(1000000000+_v,"0000000000.000000","en-US")
+			RETURN IF(NOT ISBLANK(_v), "<!--" & _key & "--><div style='display:flex;align-items:center;gap:8px;height:49px;margin:0 10px;font:18px Segoe UI;color:#073f2e'><span style='width:159px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis'>" & _name & "</span><div style='flex:1;height:10px;border-radius:6px;background:#eaf6ef'><div style='height:100%;border-radius:6px;background:" & _cor & ";width:" & FORMAT(_pct,"0.00","en-US") & "%'></div></div><b style='text-align:right;width:122px'>" & IF(ABS(_v)>=1000000,"R$ "&FORMAT(_v/1000000,"0.00","pt-BR")&" mi",IF(ABS(_v)>=10000,"R$ "&FORMAT(_v/1000,"0.0","pt-BR")&" mil","R$ "&FORMAT(_v,"#,0.00","pt-BR"))) & "</b></div>")
+		displayFolder: HTML
+
+	/// Receita por região no contexto de filtro do relatório.
+	measure 'HTML Geografia' =
+			VAR _v = [Receita Total]
+			VAR _maxV = MAXX(ALLSELECTED(tbVendedores[Região]),ABS([Receita Total]))
+			VAR _pct = MIN(100,100*DIVIDE(ABS(_v),_maxV,0))
+			VAR _name = SUBSTITUTE(SUBSTITUTE(SELECTEDVALUE(tbVendedores[Região]),"&","&amp;"),"<","&lt;")
+			VAR _cor = IF(_pct>80,"#075638","#149763")
+			VAR _key = FORMAT(1000000000+_v,"0000000000.000000","en-US")
+			RETURN IF(NOT ISBLANK(_v), "<!--" & _key & "--><div style='display:flex;align-items:center;gap:8px;height:58px;margin:0 10px;font:18px Segoe UI;color:#073f2e'><span style='width:159px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis'>" & _name & "</span><div style='flex:1;height:10px;border-radius:6px;background:#eaf6ef'><div style='height:100%;border-radius:6px;background:" & _cor & ";width:" & FORMAT(_pct,"0.00","en-US") & "%'></div></div><b style='text-align:right;width:122px'>" & IF(ABS(_v)>=1000000,"R$ "&FORMAT(_v/1000000,"0.00","pt-BR")&" mi",IF(ABS(_v)>=10000,"R$ "&FORMAT(_v/1000,"0.0","pt-BR")&" mil","R$ "&FORMAT(_v,"#,0.00","pt-BR"))) & "</b></div>")
+		displayFolder: HTML
+
+	/// Top 10 produtos por lucro no contexto de filtro do relatório.
+	measure 'HTML Produtos' =
+			VAR _v = [Lucro Total]
+			VAR _maxV = MAXX(ALLSELECTED(tbProdutos[Produto]),ABS([Lucro Total]))
+			VAR _pct = MIN(100,100*DIVIDE(ABS(_v),_maxV,0))
+			VAR _name = SUBSTITUTE(SUBSTITUTE(SELECTEDVALUE(tbProdutos[Produto]),"&","&amp;"),"<","&lt;")
+			VAR _cor = IF(_pct>80,"#075638","#149763")
+			VAR _key = FORMAT(1000000000+_v,"0000000000.000000","en-US")
+			RETURN IF(NOT ISBLANK(_v), "<!--" & _key & "--><div style='display:flex;align-items:center;gap:8px;height:48px;margin:0 10px;font:18px Segoe UI;color:#073f2e'><span style='width:247px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis'>" & _name & "</span><div style='flex:1;height:10px;border-radius:6px;background:#eaf6ef'><div style='height:100%;border-radius:6px;background:" & _cor & ";width:" & FORMAT(_pct,"0.00","en-US") & "%'></div></div><b style='text-align:right;width:122px'>" & IF(ABS(_v)>=1000000,"R$ "&FORMAT(_v/1000000,"0.00","pt-BR")&" mi",IF(ABS(_v)>=10000,"R$ "&FORMAT(_v/1000,"0.0","pt-BR")&" mil","R$ "&FORMAT(_v,"#,0.00","pt-BR"))) & "</b></div>")
+		displayFolder: HTML
+
+	/// Atingimento da meta anual por vendedor no contexto de filtro do relatório.
+	measure 'HTML Metas' =
+			VAR _v = [% Atingimento da Meta]
+			VAR _maxV = 1
+			VAR _pct = MIN(100,100*DIVIDE(ABS(_v),_maxV,0))
+			VAR _name = SUBSTITUTE(SUBSTITUTE(SELECTEDVALUE(tbVendedores[Vendedor]),"&","&amp;"),"<","&lt;")
+			VAR _cor = IF(_v>=1,"#075638","#68bf8c")
+			VAR _key = FORMAT(1000000000+_v,"0000000000.000000","en-US")
+			RETURN IF(NOT ISBLANK(_v), "<!--" & _key & "--><div style='display:flex;align-items:center;gap:8px;height:48px;margin:0 10px;font:18px Segoe UI;color:#073f2e'><span style='width:195px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis'>" & _name & "</span><div style='flex:1;height:10px;border-radius:6px;background:#eaf6ef'><div style='height:100%;border-radius:6px;background:" & _cor & ";width:" & FORMAT(_pct,"0.00","en-US") & "%'></div></div><b style='text-align:right;width:122px'>" & FORMAT(_v,"0.0%","pt-BR") & "</b></div>")
+		displayFolder: HTML
+
+	/// Participação por canal no contexto de filtro do relatório.
+	measure 'HTML Canais' =
+			VAR _t = FILTER(ADDCOLUMNS(VALUES(tbVendas[Canal]),"@v",[Receita Total]),[@v]>0)
+			VAR _total = SUMX(_t,[@v])
+			VAR _ranked = ADDCOLUMNS(_t,"@i",RANKX(_t,tbVendas[Canal],,ASC))
+			VAR _rows = ADDCOLUMNS(_ranked,"@p",DIVIDE([@v],_total),"@c",SWITCH([@i],1,"#073f2e",2,"#149763",3,"#68bf8c","#b2e4c4"))
+			VAR _ring = CONCATENATEX(_rows,VAR _i = [@i] VAR _start = COALESCE(SUMX(FILTER(_rows,[@i]<_i),[@p]),0) RETURN "<circle r='50' cx='85' cy='85' stroke='" & [@c] & "' stroke-dasharray='" & FORMAT([@p]*100*PI(),"0.00","en-US") & " 315' stroke-dashoffset='" & FORMAT(-_start*100*PI(),"0.00","en-US") & "'><title>" & tbVendas[Canal] & " · " & FORMAT([@p],"0.0%","pt-BR") & "</title></circle>","")
+			VAR _legend = CONCATENATEX(_rows,"<div style='display:flex;align-items:center;gap:8px;margin:14px 0'><span style='width:12px;height:12px;border-radius:50%;background:" & [@c] & "'></span>" & tbVendas[Canal] & "<b style='margin-left:auto'>" & FORMAT([@p],"0.0%","pt-BR") & "</b></div>","",[@v],DESC)
+			RETURN IF(_total>0,"<div style='display:flex;align-items:center;color:#073f2e;font:17px Segoe UI;height:290px;padding-right:14px'><svg width='190' height='190' viewBox='0 0 170 170'><g fill='none' stroke-width='24' transform='rotate(-90 85 85)'>" & _ring & "</g><text x='85' y='91' font-size='19' font-weight='bold' text-anchor='middle' fill='#073f2e'>100%</text></svg><div style='flex:1'>" & _legend & "</div></div>","Sem vendas")
+		displayFolder: HTML
+
+	/// Receita e lucro por mês no contexto de filtro do relatório.
+	measure 'HTML Tendencia' =
+			VAR _t = ADDCOLUMNS(VALUES('Calendário'[Ano-Mês]),"@a",[Receita Total],"@b",[Lucro Total],"@c",[Receita Ano Anterior],"@d",[Lucro Ano Anterior])
+			VAR _n = COUNTROWS(_t)
+			VAR _mx = MAX(1,MAXX(_t,MAX(MAX([@a],[@b]),MAX([@c],[@d]))))
+			VAR _pts = ADDCOLUMNS(_t,"@x",IF(_n=1,720,98+DIVIDE(1232*(RANKX(_t,'Calendário'[Ano-Mês],,ASC)-1),_n-1)))
+			VAR _grid = CONCATENATEX(GENERATESERIES(0,3),VAR _y=178-50*[Value] RETURN "<path stroke='#b2e4c4' stroke-opacity='.55' d='M96 " & _y & " H1344'/><text x='83' y='" & (_y+5) & "' text-anchor='end'>" & FORMAT(_mx*[Value]/3000,"#,0.0","pt-BR") & "</text>","")
+			VAR _months = CONCATENATEX(_pts,"<text x='" & FORMAT([@x],"0","en-US") & "' y='204' text-anchor='middle'>" & FORMAT(DATE(VALUE(LEFT('Calendário'[Ano-Mês],4)),VALUE(RIGHT('Calendário'[Ano-Mês],2)),1),IF(_n>12,"MM/yy","mmm"),"pt-BR") & "</text>","")
+			VAR _linec = CONCATENATEX(FILTER(_pts,NOT ISBLANK([@c])),FORMAT([@x],"0.00","en-US") & "," & FORMAT(178-150*DIVIDE([@c],_mx),"0.00","en-US")," ",[@x],ASC)
+			VAR _lined = CONCATENATEX(FILTER(_pts,NOT ISBLANK([@d])),FORMAT([@x],"0.00","en-US") & "," & FORMAT(178-150*DIVIDE([@d],_mx),"0.00","en-US")," ",[@x],ASC)
+			VAR _linea = CONCATENATEX(FILTER(_pts,NOT ISBLANK([@a])),FORMAT([@x],"0.00","en-US") & "," & FORMAT(178-150*DIVIDE([@a],_mx),"0.00","en-US")," ",[@x],ASC)
+			VAR _lineb = CONCATENATEX(FILTER(_pts,NOT ISBLANK([@b])),FORMAT([@x],"0.00","en-US") & "," & FORMAT(178-150*DIVIDE([@b],_mx),"0.00","en-US")," ",[@x],ASC)
+			VAR _dots = CONCATENATEX(_pts,VAR _tip = 'Calendário'[Ano-Mês] & " · Receita R$ " & FORMAT([@a],"#,0.00","pt-BR") & " · Lucro R$ " & FORMAT([@b],"#,0.00","pt-BR") & IF(NOT ISBLANK([@c])," · Ano anterior R$ " & FORMAT([@c],"#,0.00","pt-BR") & " / R$ " & FORMAT([@d],"#,0.00","pt-BR")) RETURN IF(NOT ISBLANK([@a]),"<circle cx='" & FORMAT([@x],"0.0","en-US") & "' cy='" & FORMAT(178-150*DIVIDE([@a],_mx),"0.0","en-US") & "' r='5' fill='#073f2e'/><rect x='" & FORMAT([@x]-24,"0.0","en-US") & "' y='16' height='165' width='48' fill='transparent'><title>" & _tip & "</title></rect>"),"")
+			RETURN "<div style='font:18px Segoe UI;color:#073f2e;padding-left:11px'><b>● Receita</b>　<b style='color:#149763'>● Lucro</b>　" & IF(COUNTX(_t,[@c])>0,"┄┄ Ano anterior　","") & "Valores em R$ mil</div><svg width='100%' height='289' preserveAspectRatio='none' viewBox='0 0 1370 214' style='font:18px Segoe UI;fill:#073f2e'>" & _grid & _months & "<polyline fill='none' stroke='#073f2e' stroke-dasharray='7 6' opacity='.45' stroke-width='2.5' stroke-linejoin='round' points='" & _linec & "'/><polyline fill='none' stroke='#149763' stroke-dasharray='7 6' opacity='.45' stroke-width='2.5' stroke-linejoin='round' points='" & _lined & "'/><polyline fill='none' stroke='#073f2e' stroke-width='3.8' stroke-linejoin='round' points='" & _linea & "'/><polyline fill='none' stroke='#149763' stroke-width='3.8' stroke-linejoin='round' points='" & _lineb & "'/>" & _dots & "</svg>"
+		displayFolder: HTML
+
+	/// Exibe a seção e o período selecionado.
+	measure 'HTML Cabecalho Executiva' =
+			VAR _ano = IF(HASONEVALUE('Calendário'[Ano]),FORMAT(SELECTEDVALUE('Calendário'[Ano]),"0"),CONCATENATEX(VALUES('Calendário'[Ano]),'Calendário'[Ano]," e ",'Calendário'[Ano],ASC))
+			RETURN "<div style='display:flex;align-items:center;height:60px;box-sizing:border-box;border-radius:13px;padding:0 27px;color:white;font:600 17px Segoe UI;background:linear-gradient(105deg,#073f2e 35%,#075638 70%,#12845c)'><svg width='36' height='34' viewBox='0 0 36 34'><rect x='0' y='19' width='8' height='15' rx='2' fill='#68bf8c'/><rect x='12' y='10' width='8' height='24' rx='2' fill='#b2e4c4'/><rect x='24' y='0' width='8' height='34' rx='2' fill='white'/></svg><strong style='font-size:31px;margin:0 28px 3px 18px'>Desempenho de vendas</strong><span style='border-left:1px solid #68bf8c;padding-left:26px;color:#d9f6e6;letter-spacing:2px'>VISÃO EXECUTIVA</span><span style='margin-left:auto;border-radius:20px;background:rgba(255,255,255,.16);padding:6px 20px;font-size:19px'>Ano  ·  " & _ano & "</span></div>"
+		displayFolder: HTML
+
+	/// Exibe a seção e o período selecionado.
+	measure 'HTML Cabecalho Detalhamento' =
+			VAR _ano = IF(HASONEVALUE('Calendário'[Ano]),FORMAT(SELECTEDVALUE('Calendário'[Ano]),"0"),CONCATENATEX(VALUES('Calendário'[Ano]),'Calendário'[Ano]," e ",'Calendário'[Ano],ASC))
+			RETURN "<div style='display:flex;align-items:center;height:60px;box-sizing:border-box;border-radius:13px;padding:0 27px;color:white;font:600 17px Segoe UI;background:linear-gradient(105deg,#073f2e 35%,#075638 70%,#12845c)'><svg width='36' height='34' viewBox='0 0 36 34'><rect x='0' y='19' width='8' height='15' rx='2' fill='#68bf8c'/><rect x='12' y='10' width='8' height='24' rx='2' fill='#b2e4c4'/><rect x='24' y='0' width='8' height='34' rx='2' fill='white'/></svg><strong style='font-size:31px;margin:0 28px 3px 18px'>Produtos e vendedores</strong><span style='border-left:1px solid #68bf8c;padding-left:26px;color:#d9f6e6;letter-spacing:2px'>DETALHAMENTO</span><span style='margin-left:auto;border-radius:20px;background:rgba(255,255,255,.16);padding:6px 20px;font-size:19px'>Ano  ·  " & _ano & "</span></div>"
+		displayFolder: HTML
+
+	column Auxiliar
+		dataType: int64
+		isHidden
+		lineageTag: 6a92978a-945c-41d0-afa8-6e55539a2194
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Auxiliar]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW("Auxiliar", 1)
+

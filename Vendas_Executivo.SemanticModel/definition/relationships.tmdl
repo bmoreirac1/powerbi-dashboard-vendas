@@ -1,0 +1,12 @@
+relationship 3e801798-f5b4-4562-bf6c-c0a919350bb1
+	fromColumn: tbVendas.Data
+	toColumn: Calendário.Data
+
+relationship 3e801798-f5b4-4562-bf6c-c0a919350bb2
+	fromColumn: tbVendas.ID_Produto
+	toColumn: tbProdutos.ID_Produto
+
+relationship 3e801798-f5b4-4562-bf6c-c0a919350bb3
+	fromColumn: tbVendas.ID_Vendedor
+	toColumn: tbVendedores.ID_Vendedor
+

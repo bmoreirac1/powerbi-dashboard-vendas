@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Vendas_Executivo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "cf92a089-0b9a-4184-8014-40b250da73c9"
+  }
+}

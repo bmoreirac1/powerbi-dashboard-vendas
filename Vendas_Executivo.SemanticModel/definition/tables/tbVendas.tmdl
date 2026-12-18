@@ -1,0 +1,147 @@
+table tbVendas
+	lineageTag: 278ed66b-a5bd-4e52-bf7e-267bce54b226
+
+	column ID_Venda
+		dataType: string
+		isHidden
+		lineageTag: 3e636210-54d7-46dc-b5f2-31d1aad60a8d
+		summarizeBy: none
+		sourceColumn: ID_Venda
+
+	column Data
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 233d5701-bed5-4875-abab-835098e5f17f
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ID_Cliente
+		dataType: string
+		isHidden
+		lineageTag: 32870576-39ae-4a8c-8bd0-5d0700b31294
+		summarizeBy: none
+		sourceColumn: ID_Cliente
+
+	column Segmento
+		dataType: string
+		lineageTag: c0c1079b-4c64-462c-8174-87869d4ce7c6
+		summarizeBy: none
+		sourceColumn: Segmento
+
+	column ID_Produto
+		dataType: string
+		isHidden
+		lineageTag: ffa1f8c9-e74d-496b-8d6f-e3e362c70ce6
+		summarizeBy: none
+		sourceColumn: ID_Produto
+
+	column Produto
+		dataType: string
+		lineageTag: d469da39-3262-423e-9c49-bd4e2e125830
+		summarizeBy: none
+		sourceColumn: Produto
+
+	column Categoria
+		dataType: string
+		lineageTag: bbe60194-cc13-44f7-8eca-d3440e75ff2b
+		summarizeBy: none
+		sourceColumn: Categoria
+
+	column Região
+		dataType: string
+		lineageTag: 683b36b3-489e-4da3-a895-6095bb426845
+		summarizeBy: none
+		sourceColumn: Região
+
+	column Estado
+		dataType: string
+		lineageTag: 4bf4eab2-b4c6-47ff-acd9-e0993917e067
+		summarizeBy: none
+		sourceColumn: Estado
+
+	column ID_Vendedor
+		dataType: string
+		isHidden
+		lineageTag: 6d5bbfe9-731d-4545-a7a7-ab266e3c2e95
+		summarizeBy: none
+		sourceColumn: ID_Vendedor
+
+	column Vendedor
+		dataType: string
+		lineageTag: 72a87487-d61e-4854-871e-0f3ae9979541
+		summarizeBy: none
+		sourceColumn: Vendedor
+
+	column Canal
+		dataType: string
+		lineageTag: f0ab8f44-332d-4e43-a014-bdd65a90fbe1
+		summarizeBy: none
+		sourceColumn: Canal
+
+	column Forma_Pagamento
+		dataType: string
+		lineageTag: 82c24f13-1038-4537-8106-ee5623e9c8ea
+		summarizeBy: none
+		sourceColumn: Forma_Pagamento
+
+	column Quantidade
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d8b391b-3d8b-4bf6-a3dd-637940c30941
+		summarizeBy: none
+		sourceColumn: Quantidade
+
+	column Preço_Unitário
+		dataType: decimal
+		formatString: "R$" #,0.00
+		lineageTag: 7b40d5bb-baaf-4b36-aed2-bd4f6971e9ab
+		summarizeBy: none
+		sourceColumn: Preço_Unitário
+
+	column Custo_Unitário
+		dataType: decimal
+		formatString: "R$" #,0.00
+		lineageTag: 088aeeb1-a275-4b5b-a2ce-e001be3e507a
+		summarizeBy: none
+		sourceColumn: Custo_Unitário
+
+	column Desconto_%
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 9b08ad37-b19b-45ce-80c0-9f5b93871176
+		summarizeBy: none
+		sourceColumn: Desconto_%
+
+	column Receita
+		dataType: decimal
+		formatString: "R$" #,0.00
+		lineageTag: d36659f1-5684-4808-9d9b-63091e218032
+		summarizeBy: none
+		sourceColumn: Receita
+
+	column Custo_Total
+		dataType: decimal
+		formatString: "R$" #,0.00
+		lineageTag: add07daf-b435-43b2-ad2c-3505ae971ec3
+		summarizeBy: none
+		sourceColumn: Custo_Total
+
+	column Lucro
+		dataType: decimal
+		formatString: "R$" #,0.00
+		lineageTag: d4e254bd-a51f-4775-a8b7-787718a8f747
+		summarizeBy: none
+		sourceColumn: Lucro
+
+	partition tbVendas = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Dados\vendas_ficticias_powerbi.xlsx"), null, true),
+				    Tabela = Fonte{[Item="tbVendas", Kind="Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Tabela, {{"ID_Venda", type text}, {"Data", type date}, {"ID_Cliente", type text}, {"Segmento", type text}, {"ID_Produto", type text}, {"Produto", type text}, {"Categoria", type text}, {"Região", type text}, {"Estado", type text}, {"ID_Vendedor", type text}, {"Vendedor", type text}, {"Canal", type text}, {"Forma_Pagamento", type text}, {"Quantidade", Int64.Type}, {"Preço_Unitário", Currency.Type}, {"Custo_Unitário", Currency.Type}, {"Desconto_%", type number}, {"Receita", Currency.Type}, {"Custo_Total", Currency.Type}, {"Lucro", Currency.Type}}, "pt-BR")
+				in
+				    Tipos
+

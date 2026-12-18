@@ -1,0 +1,73 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "VendasProduto",
+  "displayName": "Vendas por produto",
+  "displayOption": "FitToPage",
+  "width": 1440,
+  "height": 900,
+  "visibility": "HiddenInViewMode",
+  "pageBinding": {
+    "name": "VendasProduto",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "VendasProdutoCampo",
+        "boundFilter": "VendasProdutoFiltro",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "tbProdutos"
+              }
+            },
+            "Property": "Produto"
+          }
+        }
+      }
+    ]
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "VendasProdutoFiltro",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "tbProdutos"
+              }
+            },
+            "Property": "Produto"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  },
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EAF6EF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

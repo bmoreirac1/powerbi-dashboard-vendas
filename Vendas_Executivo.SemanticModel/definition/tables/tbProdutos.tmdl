@@ -1,0 +1,46 @@
+table tbProdutos
+	lineageTag: e57c05d4-96c7-4952-9ac3-bdaadce76132
+
+	column ID_Produto
+		dataType: string
+		isHidden
+		lineageTag: fa78f7c4-31e2-4801-9681-9a20ab11bc77
+		summarizeBy: none
+		sourceColumn: ID_Produto
+
+	column Produto
+		dataType: string
+		lineageTag: 0e081641-8d80-4661-9d38-122256f4c903
+		summarizeBy: none
+		sourceColumn: Produto
+
+	column Categoria
+		dataType: string
+		lineageTag: 6c73cbf4-b830-4470-9883-995284c97ccb
+		summarizeBy: none
+		sourceColumn: Categoria
+
+	column Preço_Base
+		dataType: decimal
+		formatString: "R$" #,0.00
+		lineageTag: a8d71603-863c-407d-a86f-95be1dfb8171
+		summarizeBy: none
+		sourceColumn: Preço_Base
+
+	column Custo_Base
+		dataType: decimal
+		formatString: "R$" #,0.00
+		lineageTag: d95582ab-562d-4a8a-a62a-c17fb90c4cde
+		summarizeBy: none
+		sourceColumn: Custo_Base
+
+	partition tbProdutos = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Dados\vendas_ficticias_powerbi.xlsx"), null, true),
+				    Tabela = Fonte{[Item="tbProdutos", Kind="Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Tabela, {{"ID_Produto", type text}, {"Produto", type text}, {"Categoria", type text}, {"Preço_Base", Currency.Type}, {"Custo_Base", Currency.Type}}, "pt-BR")
+				in
+				    Tipos
+

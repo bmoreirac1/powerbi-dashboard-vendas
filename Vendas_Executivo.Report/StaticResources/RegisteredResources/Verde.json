@@ -1,0 +1,32 @@
+{
+  "name": "Vendas Verde",
+  "dataColors": [
+    "#073F2E",
+    "#73C79C",
+    "#138657",
+    "#ACDFBE"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#073F2E",
+  "tableAccent": "#138657",
+  "good": "#138657",
+  "neutral": "#73C79C",
+  "bad": "#073F2E",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#073F2E",
+      "fontSize": 14
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#073F2E",
+      "fontSize": 10
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#073F2E",
+      "fontSize": 22
+    }
+  }
+}

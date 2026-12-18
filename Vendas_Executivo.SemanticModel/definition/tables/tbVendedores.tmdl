@@ -1,0 +1,39 @@
+table tbVendedores
+	lineageTag: e54481a9-3c1a-4602-996b-3295d1389729
+
+	column ID_Vendedor
+		dataType: string
+		isHidden
+		lineageTag: 32eb6c3f-3cb2-46cd-a1c9-d4a4ab3fa7e0
+		summarizeBy: none
+		sourceColumn: ID_Vendedor
+
+	column Vendedor
+		dataType: string
+		lineageTag: 01ee2c63-f76f-4d9d-bc49-77de68133de5
+		summarizeBy: none
+		sourceColumn: Vendedor
+
+	column Região
+		dataType: string
+		lineageTag: adb90917-3862-4bbf-8c2c-b123846c9b6d
+		summarizeBy: none
+		sourceColumn: Região
+
+	column Meta_Anual
+		dataType: decimal
+		formatString: "R$" #,0.00
+		lineageTag: 00a4e13b-7a7e-4af7-90bd-502944520f27
+		summarizeBy: none
+		sourceColumn: Meta_Anual
+
+	partition tbVendedores = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Dados\vendas_ficticias_powerbi.xlsx"), null, true),
+				    Tabela = Fonte{[Item="tbVendedores", Kind="Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Tabela, {{"ID_Vendedor", type text}, {"Vendedor", type text}, {"Região", type text}, {"Meta_Anual", Currency.Type}}, "pt-BR")
+				in
+				    Tipos
+
