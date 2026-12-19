@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="366" viewBox="0 0 980 366" role="img" aria-labelledby="title desc">
+<title id="title">Dashboard executivo de vendas: resultados fictícios de 2025</title>
+<desc id="desc">Receita de 2,62 milhões de reais, lucro de 780 mil reais e margem de 29,79%.</desc>
+<rect width="980" height="366" fill="#101b31" rx="24"/>
+<rect x="36" y="35" width="5" height="85" rx="2" fill="#65e5ba"/>
+<g font-family="Arial, sans-serif">
+<text x="58" y="53" fill="#65e5ba" font-size="15" font-weight="700" letter-spacing="2">ESTUDO DE PORTFÓLIO • POWER BI</text>
+<text x="57" y="96" fill="#fff" font-size="40" font-weight="700">Dashboard executivo de vendas</text>
+<text x="58" y="128" fill="#c9d6eb" font-size="19">Resultados de 2025 comparados com 2024 · Dados fictícios</text>
+<rect x="36" y="170" width="288" height="137" rx="14" fill="#1c2b44" stroke="#354762"/><text x="56" y="204" fill="#c9d6eb" font-size="14" font-weight="700" letter-spacing="2">RECEITA</text><text x="56" y="247" fill="#fff" font-size="34" font-weight="700">R$ 2,62 mi</text><text x="56" y="280" fill="#65e5ba" font-size="19" font-weight="700">+8,41%</text>
+<rect x="346" y="170" width="288" height="137" rx="14" fill="#1c2b44" stroke="#354762"/><text x="366" y="204" fill="#c9d6eb" font-size="14" font-weight="700" letter-spacing="2">LUCRO</text><text x="366" y="247" fill="#fff" font-size="34" font-weight="700">R$ 780 mil</text><text x="366" y="280" fill="#65e5ba" font-size="19" font-weight="700">+8,26%</text>
+<rect x="656" y="170" width="288" height="137" rx="14" fill="#1c2b44" stroke="#354762"/><text x="676" y="204" fill="#c9d6eb" font-size="14" font-weight="700" letter-spacing="2">MARGEM</text><text x="676" y="247" fill="#fff" font-size="34" font-weight="700">29,79%</text><text x="676" y="280" fill="#ffd38c" font-size="19" font-weight="700">−0,04 p.p.</text>
+<text x="36" y="340" fill="#a7b9d2" font-size="15">Power Query  ·  Modelo estrela  ·  DAX  ·  HTML e SVG</text>
+</g></svg>
